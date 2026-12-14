@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fcf9fd">
+  <title>Delete Account</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #6750a4;
+      --primary-hover: #57418f;
+      --ink: #202027;
+      --text-muted: #68646f;
+      --outline: #817b88;
+      --border: #ded8e5;
+      --surface: #fffbfe;
+      --danger: #b3261e;
+      --danger-bg: #fff2f1;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 280px; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #f3ebfc 0%, #fffbfe 34%, #fffbfe 100%);
+      color: var(--ink);
+      font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .layout {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 56px 24px;
+      display: grid;
+      place-items: center;
+    }
+    .panel {
+      width: min(100%, 480px);
+      padding: 54px 44px 46px;
+      background: rgba(255, 251, 254, .96);
+      border: 1px solid #ede6f2;
+      border-radius: 28px;
+      box-shadow: 0 20px 75px rgba(70, 50, 100, .085);
+    }
+    .heading {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 3vw, 37px);
+      line-height: 1.18;
+      letter-spacing: -.8px;
+      font-weight: 500;
+      text-align: center;
+    }
+    .subheading {
+      max-width: 360px;
+      margin: 0 auto 38px;
+      font-size: 15px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.65;
+    }
+    .field { margin-bottom: 19px; }
+    .field-box { position: relative; }
+    .field input {
+      display: block;
+      width: 100%;
+      height: 60px;
+      padding: 0 18px;
+      background: transparent;
+      border: 1.5px solid var(--outline);
+      border-radius: 6px;
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input::placeholder { opacity: 1; color: #5d5866; }
+    .field input:focus {
+      border: 2px solid var(--primary);
+      padding-left: 17.5px;
+      box-shadow: 0 0 0 3px rgba(103, 80, 164, .09);
+    }
+    .field input[aria-invalid="true"] { border-color: var(--danger); }
+    .field input[type="password"], .field input[type="text"].password-input { padding-right: 58px; }
+    .toggle-password {
+      width: 48px;
+      height: 52px;
+      border: 0;
+      border-radius: 50%;
+      padding: 0;
+      background: transparent;
+      color: #54505d;
+      position: absolute;
+      right: 5px;
+      top: 4px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .toggle-password:hover { color: var(--primary); }
+    .toggle-password:focus-visible, button:focus-visible { outline: 3px solid #b6a1e2; outline-offset: 3px; }
+    .toggle-password svg { width: 24px; height: 24px; }
+    .toggle-password svg[hidden] { display: none !important; }
+    .toggle-password svg:not([hidden]) { display: block; }
+    .field-message {
+      margin: 6px 3px 0;
+      min-height: 0;
+      font-size: 13px;
+      color: var(--danger);
+    }
+    .field-message:empty { display: none; }
+    .notice {
+      display: flex;
+      gap: 10px;
+      padding: 13px 14px;
+      margin: 12px 0 23px;
+      background: #f6f2fb;
+      color: #5d556c;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .notice svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--primary); }
+    .primary {
+      width: 100%;
+      height: 56px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color .15s, transform .15s;
+    }
+    .primary:hover { background: var(--primary-hover); }
+    .primary:active { transform: scale(.99); }
+    .primary:disabled { opacity: .63; cursor: wait; transform: none; }
+    .error-message {
+      margin: 17px 0 0;
+      padding: 11px 13px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .error-message[hidden], [hidden] { display: none !important; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(28, 22, 39, .46);
+      backdrop-filter: blur(3px);
+    }
+    .dialog {
+      width: min(100%, 400px);
+      padding: 28px;
+      border-radius: 24px;
+      background: #fffbfe;
+      box-shadow: 0 22px 85px rgba(16, 12, 25, .2);
+    }
+    .dialog h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.28; font-weight: 550; letter-spacing: -.35px; }
+    .dialog p { margin: 0; color: #625d69; font-size: 15px; line-height: 1.6; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 27px; }
+    .dialog-actions button {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .secondary { border: 1px solid #c9bfd9; color: var(--primary); background: transparent; }
+    .secondary:hover { background: #f7f2fd; }
+    .destructive { border: 0; color: #fff; background: var(--primary); }
+    .destructive:hover { background: var(--primary-hover); }
+    .dialog-actions button:disabled { opacity: .55; cursor: wait; }
+    .success { text-align: center; }
+    .success .check {
+      display: grid; place-items: center;
+      width: 64px; height: 64px; margin: 0 auto 24px;
+      border-radius: 50%; background: #eee7f8; color: var(--primary);
+    }
+    .success .check svg { width: 32px; height: 32px; }
+    .success h1 { margin: 0 0 12px; font-size: 26px; font-weight: 550; }
+    .success p { margin: 0; font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+    @media (max-width: 600px) {
+      body { background: linear-gradient(180deg, #f4edfc 0%, #fffbfe 36%, #fffbfe 100%); }
+      .layout {
+        display: block;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: clamp(96px, 17vh, 172px) 24px max(40px, env(safe-area-inset-bottom));
+      }
+      .panel { max-width: 480px; margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+      .heading { font-size: 32px; margin-bottom: 12px; }
+      .subheading { font-size: 14px; margin-bottom: 40px; }
+      .field { margin-bottom: 20px; }
+      .field input { height: 58px; }
+      .primary { height: 55px; }
+      .dialog { padding: 26px 24px; }
+    }
+    @media (max-width: 359px) {
+      .layout { padding-inline: 16px; }
+      .dialog-actions { gap: 8px; }
+      .dialog-actions button { padding-inline: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="panel" aria-labelledby="pageTitle">
+      <div id="formView">
+        <h1 class="heading" id="pageTitle">Delete account</h1>
+        <p class="subheading">Enter your username and password to delete your account.</p>
+        <form id="deleteForm" novalidate>
+          <div class="field">
+            <div class="field-box">
+              <input id="username" name="username" type="text" autocomplete="username" placeholder="Username" aria-label="Username" maxlength="128" required>
+            </div>
+            <p class="field-message" id="usernameError" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <div class="field-box">
+              <input id="password" class="password-input" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+              <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password" aria-pressed="false">
+                <!-- Hidden password: eye with a slash. -->
+                <svg id="eyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c5 0 8.8 4.3 10 7a13.4 13.4 0 0 1-4 4.7"/>
+                  <path d="M6.4 6.4A13.3 13.3 0 0 0 2 12c1.2 2.7 5 7 10 7 1.5 0 3-.4 4.2-1"/>
+                  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8M3 3l18 18"/>
+                </svg>
+                <!-- Visible password: open eye. -->
+                <svg id="eyeOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <p class="field-message" id="passwordError" aria-live="polite"></p>
+          </div>
+          <div class="notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>
+            <span>Account deletion permanently removes your account and related content. This cannot be undone.</span>
+          </div>
+          <button type="submit" class="primary" id="deleteButton">Delete account</button>
+          <p class="error-message" id="requestError" role="alert" hidden></p>
+        </form>
+      </div>
+      <div class="success" id="successView" aria-live="polite" hidden>
+        <div class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
+        <h1 id="successTitle" tabindex="-1">Account deleted</h1>
+        <p>Your account and related content have been permanently deleted.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
+      <h2 id="confirmTitle">Delete your account?</h2>
+      <p id="confirmDescription">Your account, posts, comments, likes, saved items, and blocked-user relationships will be permanently deleted. This action cannot be undone.</p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelButton">Cancel</button>
+        <button type="button" class="destructive" id="confirmButton">Delete permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+    // PRODUCTION BACKEND — defined in auth-delete-account-pro.md.
+    // A request is sent ONLY from the final confirmation button handler below.
+    // POST JSON { username, password }; no authorization token required.
+    // Deletion is successful ONLY when HTTP is 2xx AND the JSON response has code === 0.
+    // IMPORTANT: the API must enable CORS for the website's HTTPS origin.
+    // Do not make automatic retries: the operation irreversibly deletes an account.
+    const DELETE_ACCOUNT_ENDPOINT = "https://interface.veenfun.com/appV3/auth/delete-account";
+    const KNOWN_API_ERRORS = new Set([
+      "Please enter username and password",
+      "Incorrect account or password",
+      "Account deletion failed"
+    ]);
+
+    const form = document.getElementById("deleteForm");
+    const username = document.getElementById("username");
+    const password = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+    const eyeOff = document.getElementById("eyeOff");
+    const eyeOn = document.getElementById("eyeOn");
+    const usernameError = document.getElementById("usernameError");
+    const passwordError = document.getElementById("passwordError");
+    const requestError = document.getElementById("requestError");
+    const deleteButton = document.getElementById("deleteButton");
+    const overlay = document.getElementById("confirmOverlay");
+    const cancelButton = document.getElementById("cancelButton");
+    const confirmButton = document.getElementById("confirmButton");
+    let busy = false;
+
+    function clearErrors() {
+      usernameError.textContent = "";
+      passwordError.textContent = "";
+      username.removeAttribute("aria-invalid");
+      password.removeAttribute("aria-invalid");
+      requestError.hidden = true;
+      requestError.textContent = "";
+    }
+
+    function validate() {
+      clearErrors();
+      let firstInvalid = null;
+      if (!username.value.trim()) {
+        usernameError.textContent = "Please enter your username.";
+        username.setAttribute("aria-invalid", "true");
+        firstInvalid = username;
+      }
+      if (!password.value) {
+        passwordError.textContent = "Please enter your password.";
+        password.setAttribute("aria-invalid", "true");
+        if (!firstInvalid) firstInvalid = password;
+      }
+      if (firstInvalid) firstInvalid.focus();
+      return !firstInvalid;
+    }
+
+    function openDialog() {
+      overlay.hidden = false;
+      document.body.style.overflow = "hidden";
+      cancelButton.focus();
+    }
+    function closeDialog() {
+      if (busy) return;
+      overlay.hidden = true;
+      document.body.style.overflow = "";
+      deleteButton.focus();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (busy || !validate()) return;
+      openDialog();
+    });
+    togglePassword.addEventListener("click", () => {
+      const isHidden = password.type === "password";
+      password.type = isHidden ? "text" : "password";
+      eyeOn.toggleAttribute("hidden", !isHidden);
+      eyeOff.toggleAttribute("hidden", isHidden);
+      togglePassword.setAttribute("aria-pressed", String(isHidden));
+      togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+    username.addEventListener("input", () => { usernameError.textContent = ""; username.removeAttribute("aria-invalid"); requestError.hidden = true; });
+    password.addEventListener("input", () => { passwordError.textContent = ""; password.removeAttribute("aria-invalid"); requestError.hidden = true; });
+    cancelButton.addEventListener("click", closeDialog);
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) closeDialog(); });
+    document.addEventListener("keydown", (event) => {
+      if (overlay.hidden) return;
+      if (event.key === "Escape") { event.preventDefault(); closeDialog(); }
+      if (event.key === "Tab") {
+        const buttons = [cancelButton, confirmButton];
+        if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons[1].focus(); }
+        else if (!event.shiftKey && document.activeElement === buttons[1]) { event.preventDefault(); buttons[0].focus(); }
+      }
+    });
+
+    // This is the only place in the page that calls the account deletion endpoint.
+    // Clicking the main "Delete account" button only validates and opens the dialog.
+    confirmButton.addEventListener("click", async () => {
+      if (busy || overlay.hidden) return;
+      busy = true;
+      confirmButton.disabled = true;
+      cancelButton.disabled = true;
+      deleteButton.disabled = true;
+      confirmButton.textContent = "Deleting...";
+      requestError.hidden = true;
+      requestError.textContent = "";
+
+      try {
+        const response = await fetch(DELETE_ACCOUNT_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          credentials: "omit",
+          cache: "no-store",
+          redirect: "error",
+          body: JSON.stringify({
+            username: username.value.trim(),
+            password: password.value
+          })
+        });
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (_) {
+          throw new Error("Could not verify the server response. Please check your account status before trying again.");
+        }
+
+        // A 2xx response alone is NOT proof of deletion. The API requires code: 0.
+        if (!response.ok || !result || result.code !== 0) {
+          const message = (result && typeof result.message === "string" && KNOWN_API_ERRORS.has(result.message))
+            ? result.message
+            : "Account deletion failed. Please verify your account status before trying again.";
+          throw new Error(message);
+        }
+
+        password.value = "";
+        username.value = "";
+        document.getElementById("formView").hidden = true;
+        document.getElementById("successView").hidden = false;
+        overlay.hidden = true;
+        document.body.style.overflow = "";
+        document.getElementById("successTitle").focus();
+      } catch (error) {
+        overlay.hidden = true;
+        document.body.style.overflow = "";
+        requestError.textContent = (error instanceof Error && error.message &&
+          !(/^(Failed to fetch|Load failed|NetworkError)/i).test(error.message))
+          ? error.message
+          : "Could not reach or verify the server. Check your account status before trying again.";
+        requestError.hidden = false;
+        deleteButton.focus();
+      } finally {
+        busy = false;
+        confirmButton.disabled = false;
+        cancelButton.disabled = false;
+        deleteButton.disabled = false;
+        confirmButton.textContent = "Delete permanently";
+      }
+    });
+
+  </script>
+</body>
+</html>
